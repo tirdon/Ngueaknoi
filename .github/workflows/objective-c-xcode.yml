@@ -1,0 +1,28 @@
+name: Xcode - Build and Analyze
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    name: Build and analyse default scheme using xcodebuild command
+    runs-on: macos-latest
+    env:
+      scheme: mlx-swift-lm-Xcode
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Ensure Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
+      - name: Build and analyze
+        shell: bash   # enables pipefail, so build errors fail the job
+        run: |
+          xcodebuild clean build analyze \
+            -scheme "$SCHEME" \
+            -destination 'platform=macOS,arch=arm64' \
+            -derivedDataPath .build/xcode \
+            -skipMacroValidation \
+            -skipPackagePluginValidation \
+            | xcbeautify
