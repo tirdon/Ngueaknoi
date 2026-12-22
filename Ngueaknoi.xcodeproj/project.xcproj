@@ -88,7 +88,6 @@
       ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
-        "DEVELOPMENT_TEAM": "8893TJVFYD",
         "MACOSX_DEPLOYMENT_TARGET": "27.3",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "auto",
@@ -96,7 +95,7 @@
         "SUPPORTS_MACCATALYST": "NO",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
-        "SWIFT_VERSION": "5.0",
+        "SWIFT_VERSION": "6.0",
       },
     },
   ],
@@ -135,6 +134,7 @@
     "DEAD_CODE_STRIPPING": "YES",
     "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
     "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
+    "DEVELOPMENT_TEAM": "8893TJVFYD",
     "DRIVERKIT_DEPLOYMENT_TARGET": "27.3",
     "ENABLE_NS_ASSERTIONS[config=Release]": "NO",
     "ENABLE_STRICT_OBJC_MSGSEND": "YES",
@@ -170,6 +170,6 @@
     "WATCHOS_DEPLOYMENT_TARGET": "27.3",
     "XROS_DEPLOYMENT_TARGET": "27.3",
   },
-  "last-upgrade": "27.0",
+  "last-upgrade": "27.3",
   "last-swift-update": "27.0",
 }
