@@ -7,7 +7,7 @@ on:
 jobs:
   build:
     name: Build and analyse default scheme using xcodebuild command
-    runs-on: macos-latest
+    runs-on: xcode-27
     env:
       scheme: mlx-swift-lm-Xcode
 
