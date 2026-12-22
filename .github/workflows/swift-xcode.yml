@@ -4,25 +4,50 @@ on:
   push:
     branches: [ "main" ]
 
+# ยกเลิกรอบเก่าอัตโนมัติถ้ามี push ใหม่เข้ามาทับ
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build and analyse default scheme using xcodebuild command
     runs-on: xcode-27
     env:
-      scheme: mlx-swift-lm-Xcode
+      SCHEME: mlx-swift-lm-Xcode
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        # 1. Cache Swift Packages และ DerivedData เพื่อไม่ต้องโหลดและ compile MLX ใหม่ทุกรอบ
+      - name: Cache DerivedData & SPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            .build/xcode/SourcePackages
+            .build/xcode/Build
+          key: ${{ runner.os }}-xcode27-mlx-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-xcode27-mlx-swift
+      # 2. เช็กก่อนว่ามี MetalToolchain หรือยัง ถ้ามีแล้วไม่ต้องโหลดซ้ำ
       - name: Ensure Metal toolchain
-        run: xcodebuild -downloadComponent MetalToolchain
-      - name: Build and analyze
-        shell: bash   # enables pipefail, so build errors fail the job
         run: |
-          xcodebuild clean build analyze \
+          if ! xcrun -f metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          else
+            echo "Metal toolchain already installed, skipping download."
+          fi
+      # 3. เอา `clean` ออก เพื่อให้ทำ Incremental Build จาก Cache ได้
+      #    และแยก `analyze` ออกไปรันเฉพาะตอน merge หรือ PR ถ้าต้องการให้ push ธรรมดาเร็วสุด
+      - name: Build and analyze
+        shell: bash
+        run: |
+          set -o pipefail
+          xcodebuild build analyze \
             -scheme "$SCHEME" \
             -destination 'platform=macOS,arch=arm64' \
             -derivedDataPath .build/xcode \
             -skipMacroValidation \
             -skipPackagePluginValidation \
+            -clonedSourcePackagesDirPath .build/xcode/SourcePackages \
             | xcbeautify
